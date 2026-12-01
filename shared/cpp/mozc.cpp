@@ -30,11 +30,22 @@
 
 #include "mozc_engine_capi.h"
 #include "nlohmann/json.hpp"
+// Per-plugin values. Each plugin's CMakeLists overrides them; the
+// defaults are the Mozc plugin's.
+#ifndef MOZC_PLUGIN_LOG_CATEGORY
+#define MOZC_PLUGIN_LOG_CATEGORY "fcitx-mozc"
+#endif
+#ifndef MOZC_PLUGIN_DATA_DIR
+#define MOZC_PLUGIN_DATA_DIR "mozc"
+#endif
+#ifndef MOZC_PLUGIN_STATE_PROPERTY
+#define MOZC_PLUGIN_STATE_PROPERTY "mozcState"
+#endif
 
 using json = nlohmann::json;
 using namespace fcitx;
 
-FCITX_DEFINE_LOG_CATEGORY(mozc_logcategory, "fcitx-mozc");
+FCITX_DEFINE_LOG_CATEGORY(mozc_logcategory, MOZC_PLUGIN_LOG_CATEGORY);
 #define FCITX_MOZC_DEBUG() FCITX_LOGC(mozc_logcategory, Debug)
 #define FCITX_MOZC_WARN() FCITX_LOGC(mozc_logcategory, Warn)
 
@@ -194,7 +205,7 @@ public:
         : instance_(instance), factory_([this](InputContext &ic) {
               return new MozcState(this);
           }) {
-        instance_->inputContextManager().registerProperty("mozcState",
+        instance_->inputContextManager().registerProperty(MOZC_PLUGIN_STATE_PROPERTY,
                                                           &factory_);
     }
 
@@ -243,9 +254,9 @@ public:
             {
                 std::string cands[2] = {
                     StandardPath::global().locate(StandardPath::Type::Data,
-                                                  "mozc/mozc.data"),
+                                                  MOZC_PLUGIN_DATA_DIR "/mozc.data"),
                     StandardPath::global().locate(
-                        StandardPath::Type::PkgData, "mozc/mozc.data")};
+                        StandardPath::Type::PkgData, MOZC_PLUGIN_DATA_DIR "/mozc.data")};
                 for (const auto &c : cands) {
                     if (c.empty()) {
                         continue;
@@ -263,7 +274,7 @@ public:
             std::string profileDir =
                 StandardPath::global().userDirectory(StandardPath::Type::Data);
             if (!profileDir.empty()) {
-                profileDir += "/mozc";
+                profileDir += "/" MOZC_PLUGIN_DATA_DIR;
                 std::error_code ec;
                 std::filesystem::create_directories(profileDir, ec);
             }

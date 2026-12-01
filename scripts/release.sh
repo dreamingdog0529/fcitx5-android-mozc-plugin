@@ -40,6 +40,7 @@ if gh -R "$GH_REPO" release view "$TAG" >/dev/null 2>&1; then
 fi
 
 echo "== build (tree: $FCITX_TREE) =="
+"$REPO_DIR/scripts/sync-plugins.sh" "$FCITX_TREE"
 cd "$FCITX_TREE"
 ./gradlew :app:assembleDebug :app:assembleRelease :plugin:mozc:assembleDebug :plugin:mozc:assembleRelease --console=plain
 
