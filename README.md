@@ -1,14 +1,20 @@
 # fcitx5-android-mozc-plugin
 
-Fcitx5 for Android 用の Mozc 入力メソッドプラグインです。
-Google 日本語入力の変換エンジン（Mozc）を、fcitx5-android のプラグインとして動かします。
+Fcitx5 for Android 用の日本語入力プラグイン集です。
+
+## プラグイン
+
+- Mozc — Mozc エンジンによる日本語入力
+- Mozkey — Mozkey エンジンによる日本語入力
+
+アドオン本体は両プラグインで共通で、変換エンジンだけが異なります。
 
 ## 特徴
 
 - ローマ字入力 → ひらがな変換、スペースでの漢字変換、候補タップでの確定に対応
 - 入力メソッドを切り替えたとき、未確定の文字を確定してから切り替えます
-- Mozc 本体とは JSON 境界の C API（`libmozc_engine.so`）で接続し、アドオン本体（`libmozc.so`）はエンジンを絶対パスで dlopen します
-- 辞書データ `mozc.data` を同梱
+- エンジンとは JSON 境界の C API で接続し、アドオン本体はエンジンを絶対パスで dlopen します
+- 辞書データを同梱
 
 ## 動作環境
 
@@ -18,35 +24,42 @@ Google 日本語入力の変換エンジン（Mozc）を、fcitx5-android のプ
 
 ## 構成
 
-- `src/main/cpp/mozc.cpp` — fcitx アドオン本体（InputMethodEngineV3）
-- `src/main/cpp/mozc_engine_capi.h` — エンジン C API のヘッダ
-- `src/main/jniLibs/arm64-v8a/libmozc_engine.so` — Mozc エンジン（ビルド済み、arm64-v8a のみ）
-- `src/main/cpp/prebuilt/mozc.data` — Mozc 辞書データ
-- `engine/mozc_engine_capi.cc` — エンジン側ラッパのソース（Mozc 本体ツリーの `android/jni/` に置いて bazel でビルド）
-- `scripts/build-engine.sh` — エンジンと辞書データの再ビルド手順
-- `licenses/libraries/` — 依存ライブラリのライセンス情報（JSON 形式）
+- `mozc/` — Mozc プラグインのモジュール
+- `mozkey/` — Mozkey プラグインのモジュール
+- `shared/` — 両プラグイン共通のソース
+- `scripts/` — ビルドとリリースのスクリプト
 
 ## ビルド方法
 
-1. [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android) のツリーで `plugin/mozc` にこのリポジトリの内容を置きます
-2. `settings.gradle.kts` に `include(":plugin:mozc")` を追加します
-3. `./gradlew :plugin:mozc:assembleDebug` でプラグイン apk ができます
+1. `scripts/sync-plugins.sh` で fcitx5-android のツリーへ配置します
+2. ツリーの `settings.gradle.kts` に `include(":plugin:mozc")` と `include(":plugin:mozkey")` を追加します
+3. `./gradlew :plugin:mozc:assembleDebug` のようにモジュールごとにビルドします
 
-`src/main/assets/`（アドオン設定・入力メソッド設定・辞書データの配置先）はビルド時に自動生成されるため、リポジトリには含めていません。
+各モジュールの `src/main/assets/` はビルド時に自動生成されるため、リポジトリには含めていません。
 
 ## エンジンの再ビルド
 
-エンジン（`libmozc_engine.so`）と辞書データ（`mozc.data`）は Mozc（commit `3f235b4eb6fcff7d14ef5f0fb8ee56de7ee4c732`）から bazel でビルドしたものです。再ビルドの手順は `scripts/build-engine.sh` にまとめています。
+- Mozc エンジン: `scripts/build-engine.sh`
+- Mozkey エンジン: `scripts/build-engine-mozkey.sh`
+
+Mozc エンジンは Mozc（commit `3f235b4eb6fcff7d14ef5f0fb8ee56de7ee4c732`）から、Mozkey エンジンは koyasi777/mozkey（commit `67b1ba1`）から bazel でビルドしたものです。
+Mozkey の辞書データは、mozkey リポジトリに含まれる sample プロファイルで生成しています。
+
+## リリース
+
+- Mozc: `scripts/release.sh <tag>` で GitHub リリースを作成します
+- Mozkey: `scripts/release-mozkey.sh mozkey-v<版>` でビルドと署名までを行います。GitHub リリースは別途作成します
 
 ## インストール
 
 1. 本体アプリを入れたあと、プラグイン apk をインストールします
-2. 本体アプリの設定 → 入力メソッド で Mozc を有効化します
+2. 本体アプリの設定 → 入力メソッド で使いたいプラグインを有効化します
 
 ## ライセンス
 
-- `src/main/cpp/mozc.cpp`、`src/main/cpp/mozc_engine_capi.h`、`engine/mozc_engine_capi.cc` など、このリポジトリで新規に書いたコードは MIT License です（`LICENSE` ファイル参照）
-- Mozc 本体・辞書データ（`libmozc_engine.so`、`mozc.data`）は BSD 3-Clause License（Google）です。ライセンス全文は `licenses/Mozc-LICENSE.txt` に同梱しています
-- `build.gradle.kts`、`src/main/res/` など fcitx5-android の anthy プラグインから流用した部分は、fcitx5-android のライセンス（LGPL-2.1-or-later）に従います。全文は `licenses/fcitx5-android-LICENSE.txt` に同梱しています
-- nlohmann/json（`src/main/cpp/nlohmann/`、バージョン 3.12.0）は MIT License で、各ヘッダファイル内にライセンス文が含まれています
+- このリポジトリで新規に書いたコードは MIT License です（`LICENSE` ファイル参照）
+- Mozc 本体・辞書データは BSD 3-Clause License（Google）です。ライセンス全文は `licenses/Mozc-LICENSE.txt` に同梱しています
+- Mozkey 本体は Mozc のフォークで、ライセンスは BSD 3-Clause License を引き継ぎます
+- `build.gradle.kts` や `src/main/res/` など fcitx5-android の anthy プラグインから流用した部分は、fcitx5-android のライセンス（LGPL-2.1-or-later）に従います。全文は `licenses/fcitx5-android-LICENSE.txt` に同梱しています
+- nlohmann/json は MIT License で、各ヘッダファイル内にライセンス文が含まれています
 - 各依存のライセンス情報は `licenses/libraries/` にも JSON 形式でまとめています
