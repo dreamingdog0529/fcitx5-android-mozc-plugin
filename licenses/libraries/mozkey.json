@@ -1,0 +1,11 @@
+{
+    "uniqueId": "koyasi777/mozkey",
+    "artifactVersion": "67b1ba1",
+    "description": "Mozkey - a Japanese input method editor based on Mozc",
+    "name": "koyasi777/mozkey",
+    "website": "https://github.com/koyasi777/mozkey",
+    "tag": "native",
+    "licenses": [
+        "BSD-3-Clause"
+    ]
+}
