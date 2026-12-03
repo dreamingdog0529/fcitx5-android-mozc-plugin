@@ -41,6 +41,9 @@
 #ifndef MOZC_PLUGIN_STATE_PROPERTY
 #define MOZC_PLUGIN_STATE_PROPERTY "mozcState"
 #endif
+#ifndef MOZC_PLUGIN_LIVE_CONVERSION
+#define MOZC_PLUGIN_LIVE_CONVERSION 0
+#endif
 
 using json = nlohmann::json;
 using namespace fcitx;
@@ -331,6 +334,23 @@ bool MozcState::ensureSession() {
         return false;
     }
     hasSession_ = true;
+#if MOZC_PLUGIN_LIVE_CONVERSION
+    // mozkey only: turn on the engine's live conversion. The current
+    // config is read back and returned with only this flag changed, so
+    // every other setting keeps the engine's own value. The conversion
+    // delay and the minimum key length stay at the engine defaults.
+    json getCfg;
+    getCfg["input"]["type"] = "GET_CONFIG";
+    json cfgReply = eval(getCfg);
+    if (cfgReply.contains("output") && cfgReply["output"].contains("config") &&
+        cfgReply["output"]["config"].is_object()) {
+        json setCfg;
+        setCfg["input"]["type"] = "SET_CONFIG";
+        setCfg["input"]["config"] = cfgReply["output"]["config"];
+        setCfg["input"]["config"]["use_live_conversion"] = true;
+        eval(setCfg);
+    }
+#endif
     // Ask mozc for the android-style request: zero-query suggestions
     // (candidates that follow the committed text, e.g. yoroshiku ->
     // onegaishimasu) and mixed conversion candidates.

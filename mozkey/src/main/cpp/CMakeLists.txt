@@ -24,7 +24,8 @@ add_fcitx5_addon(mozkey mozc.cpp)
 target_compile_definitions(mozkey PRIVATE
     MOZC_PLUGIN_DATA_DIR="mozkey"
     MOZC_PLUGIN_LOG_CATEGORY="fcitx-mozkey"
-    MOZC_PLUGIN_STATE_PROPERTY="mozkeyState")
+    MOZC_PLUGIN_STATE_PROPERTY="mozkeyState"
+    MOZC_PLUGIN_LIVE_CONVERSION=1)
 target_link_libraries(mozkey Fcitx5::Core Fcitx5::Config)
 target_include_directories(mozkey PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 install(TARGETS mozkey DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")
